@@ -4,6 +4,7 @@ The plugins of [Spaka](https://spaka.app): npm packages under `@get-spaka` that 
 
 | Plugin | What it gives |
 |---|---|
+| [`@get-spaka/email`](plugins/email) | Sends e-mail from the website's server modules, through Resend or Postmark, from its own domain. |
 | [`@get-spaka/hello`](plugins/hello) | Spaka's trial plugin: a greeting with a word kept as a secret. |
 
 ## The `spaka` field
@@ -17,14 +18,37 @@ The plugins of [Spaka](https://spaka.app): npm packages under `@get-spaka` that 
       "purpose": "Resend's API key, to send the website's e-mails.",
       "where": "In Resend: API Keys › Create API key.",
       "optional": true
+    },
+    {
+      "name": "POSTMARK_ACCOUNT_TOKEN",
+      "purpose": "Postmark's account token, for Spaka to set up the website's domain in Postmark.",
+      "optional": true,
+      "server": false
     }
   ],
+  "settings": [
+    { "name": "EMAIL_FROM", "label": "Sent from", "purpose": "The address the website's e-mails come from.", "default": "hello@{domain}" }
+  ],
+  "setup": "dist/setup.js",
   "agent": "AGENT.md"
 }
 ```
 
 - `gives`: one sentence, at most 160 characters, shown to the maker in the website's settings.
 - `secrets`: what the plugin reads from the website's secrets, at most eight. Each has its `name` (capitals, digits and underscores), its `purpose` and, if useful, `where` the maker finds it. When the agent adds the plugin, Spaka asks the maker for each secret that is not `optional`, in the plugin's own words. The optional ones are told to the agent.
+  - A secret with `"server": false` is kept by Spaka for the plugin's setup. It is never given to the website's server modules, nor written by an export.
+- `settings`: values that are not secret, at most eight, kept in the website's folder and read by its modules from `env` like the secrets.
+  - Each has its `name`, a short `label`, its `purpose` and maybe a `default`.
+  - In a default, `{domain}` is the website's published domain.
+- `setup`: a module of the package, built into `dist/`, which Spaka runs to show where the plugin stands on its page in the website's settings.
+  - It exports `state(ctx)`, which returns `{ rows, records?, recordsToCopy? }`, and `act(action, ctx)`, run by the buttons of its rows.
+  - `ctx` holds:
+    - the plugin's secrets, those kept from the server too;
+    - its settings;
+    - the website's domain and host;
+    - a store of what the plugin keeps for the website;
+    - on Spaka's hosting, `dns`, the DNS records under the website's name.
+  - See [`plugins/email/src/setup.ts`](plugins/email/src/setup.ts).
 - `agent`: a Markdown file of the package, at most 20 kB: how to use the plugin, which Spaka gives the agent of each website that has it.
 
 Spaka reads the field only for a package under `@get-spaka`. Its rules take such a package whatever its age and downloads, and without the seven days a version otherwise waits, provided the version was published with provenance from this repository.

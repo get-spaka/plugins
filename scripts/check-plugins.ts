@@ -1,7 +1,7 @@
 // Checks each plugin before it is published: its name under @get-spaka,
 // its repository (npm refuses provenance from another), its `spaka` field
-// as Spaka reads it, its note for the agent, its licence and the line of its
-// CHANGELOG for the version.
+// as Spaka reads it, its note for the agent, its setup module's source, its
+// licence and the line of its CHANGELOG for the version.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readPluginField } from "./plugin-field.ts";
@@ -41,6 +41,14 @@ export function pluginProblems(dir: string, folder: string): string[] {
     if (!existsSync(note)) problems.push(`its note for the agent, ${field.agent}, is missing.`);
     else if (statSync(note).size > MOST_NOTE_BYTES) problems.push(`${field.agent} is larger than 20 kB.`);
     if (!files.includes(field.agent)) problems.push(`its files must list ${field.agent}, its note for the agent.`);
+  }
+  // Its setup module is built from src/ into dist/, which the package's files list (Q663).
+  if (!("problems" in field) && field.setup) {
+    const source = /^dist\/(.+)\.m?js$/.exec(field.setup)?.[1];
+    if (!source || !existsSync(join(dir, "src", `${source}.ts`)))
+      problems.push(
+        `its setup module ${field.setup} must be built from src/, such as dist/setup.js from src/setup.ts.`,
+      );
   }
   const changelog = existsSync(join(dir, "CHANGELOG.md")) ? readFileSync(join(dir, "CHANGELOG.md"), "utf8") : "";
   if (!new RegExp(`^## ${String(json.version).replace(/\./g, "\\.")}$`, "m").test(changelog))

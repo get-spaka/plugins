@@ -1,0 +1,80 @@
+{
+  "name": "@get-spaka/email",
+  "version": "0.1.0",
+  "description": "Sends e-mail from a Spaka website's server modules, through Resend or Postmark, from the website's own domain.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "AGENT.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/get-spaka/plugins.git",
+    "directory": "plugins/email"
+  },
+  "homepage": "https://github.com/get-spaka/plugins/tree/main/plugins/email#readme",
+  "keywords": [
+    "spaka",
+    "spaka-plugin",
+    "email",
+    "resend",
+    "postmark"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "spaka": {
+    "gives": "Sends e-mail from the website's server modules, through Resend or Postmark, from the website's own domain.",
+    "secrets": [
+      {
+        "name": "RESEND_API_KEY",
+        "purpose": "Resend's API key, to send through Resend.",
+        "where": "In Resend: API Keys, Create API key, with full access so that Spaka can set up the website's domain.",
+        "optional": true
+      },
+      {
+        "name": "POSTMARK_SERVER_TOKEN",
+        "purpose": "Postmark's server token, to send through Postmark.",
+        "where": "In Postmark: your server, API Tokens.",
+        "optional": true
+      },
+      {
+        "name": "POSTMARK_ACCOUNT_TOKEN",
+        "purpose": "Postmark's account token, for Spaka to set up the website's domain in Postmark.",
+        "where": "In Postmark: Account, API Tokens.",
+        "optional": true,
+        "server": false
+      }
+    ],
+    "settings": [
+      {
+        "name": "EMAIL_FROM",
+        "label": "Sent from",
+        "purpose": "The address the website's e-mails come from.",
+        "default": "hello@{domain}"
+      },
+      {
+        "name": "EMAIL_FROM_NAME",
+        "label": "Sender's name",
+        "purpose": "The name shown beside the address, such as the website's."
+      }
+    ],
+    "setup": "dist/setup.js",
+    "agent": "AGENT.md"
+  }
+}
