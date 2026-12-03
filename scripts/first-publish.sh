@@ -3,7 +3,8 @@
 #
 # npm takes a trusted publisher only for a package that exists. So, for each
 # plugin named, this publishes an empty version 0.0.0 from your npm account,
-# then makes this repository's publish.yml the package's trusted publisher.
+# then makes this repository's publish.yml, in its npm environment, the
+# package's trusted publisher.
 # After that, the CI publishes every real version with provenance, and no
 # token is kept anywhere.
 #
@@ -41,7 +42,7 @@ JSON
   if npm trust list "$package" 2>/dev/null | grep -q "get-spaka/plugins"; then
     echo "$package already trusts get-spaka/plugins."
   else
-    npm trust github "$package" --repository get-spaka/plugins --file publish.yml --allow-publish --yes
+    npm trust github "$package" --repository get-spaka/plugins --file publish.yml --environment npm --allow-publish --yes
     sleep 2
   fi
 done
