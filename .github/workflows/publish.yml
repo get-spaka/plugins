@@ -1,0 +1,29 @@
+# Publishes each plugin whose version is not on npm yet, with provenance,
+# through npm's trusted publishing: each package names this workflow as its
+# trusted publisher (scripts/first-publish.sh), so no token is kept.
+name: Publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: publish
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.21.3
+      - run: node scripts/publish.ts

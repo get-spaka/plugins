@@ -1,0 +1,49 @@
+{
+  "name": "@get-spaka/hello",
+  "version": "0.1.0",
+  "description": "Spaka's trial plugin: a website greets with a word kept as its secret, to try how Spaka adds a plugin.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "AGENT.md",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/get-spaka/plugins.git",
+    "directory": "plugins/hello"
+  },
+  "homepage": "https://github.com/get-spaka/plugins/tree/main/plugins/hello#readme",
+  "keywords": [
+    "spaka",
+    "spaka-plugin"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "spaka": {
+    "gives": "A greeting with a word of the maker's choice, to try how Spaka adds a plugin to a website.",
+    "secrets": [
+      {
+        "name": "HELLO_GREETING",
+        "purpose": "The word the website greets with, such as Bonjour. It only tries Spaka's plugins.",
+        "where": "Any word you like."
+      }
+    ],
+    "agent": "AGENT.md"
+  }
+}
