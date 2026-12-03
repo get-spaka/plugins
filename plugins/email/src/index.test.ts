@@ -128,6 +128,33 @@ test("says what is missing: a recipient, a subject, a message, the address, a se
   expect(calls).toEqual([]);
 });
 
+test("Spaka's env, which throws on a name with no value: the optional ones read as missing", async () => {
+  services(() => ({ status: 200, json: { ErrorCode: 0, MessageID: "pm-2" } }));
+  // As Spaka's runtime gives it to modules (secretsEnv): reading an unset name throws.
+  const strict = (values: Record<string, string>) =>
+    new Proxy(values, {
+      get: (target, name) => {
+        if (typeof name === "string" && /^[A-Z][A-Z0-9_]*$/.test(name) && !target[name])
+          throw new Error(`the secret ${name} is not set`);
+        return Reflect.get(target, name);
+      },
+    });
+  const env = strict({ POSTMARK_SERVER_TOKEN: "pm_token", EMAIL_FROM: "hello@x.spaka.app", RESEND_API_KEY: "" });
+  expect(await send({ to: "a@x.com", subject: "Hi", text: "Hello" }, env)).toEqual({
+    sent: true,
+    id: "pm-2",
+    service: "postmark",
+  });
+  expect(calls[0]!.body.From).toBe("hello@x.spaka.app");
+  // In the preview before the address is set: kept all the same.
+  const kept: unknown[] = [];
+  (globalThis as Record<symbol, unknown>)[OUTBOX] = (m: unknown) => kept.push(m);
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  expect(await send({ to: "a@x.com", subject: "Hi", text: "Hello" }, strict({}))).toEqual({ sent: false, kept: true });
+  expect(kept).toEqual([expect.objectContaining({ from: undefined, to: ["a@x.com"] })]);
+  log.mockRestore();
+});
+
 test("the sender: the name beside the address, quotes and brackets left out", () => {
   expect(sender({ EMAIL_FROM: "hello@x.com" })).toBe("hello@x.com");
   expect(sender({ EMAIL_FROM: "hello@x.com", EMAIL_FROM_NAME: ' "Studio" <x> ' })).toBe("Studio x <hello@x.com>");

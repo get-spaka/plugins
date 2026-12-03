@@ -33,11 +33,24 @@ const OUTBOX = Symbol.for("spaka.outbox");
 
 const environment = (): Env => (globalThis as { process?: { env: Env } }).process?.env ?? {};
 
+/**
+ * One of its values, or nothing: Spaka's `env` throws when a module reads a
+ * secret or a setting with no value, which the optional ones may have.
+ */
+function read(env: Env, name: string): string | undefined {
+  try {
+    const value = env[name];
+    return typeof value === "string" && value.trim() ? value.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** The sender as the services read it: "True Line <hello@true-line.spaka.app>". */
 export function sender(env: Env, from?: string): string | undefined {
-  const address = (from ?? env.EMAIL_FROM)?.trim();
+  const address = from?.trim() || read(env, "EMAIL_FROM");
   if (!address) return undefined;
-  const name = env.EMAIL_FROM_NAME?.trim().replace(/["<>]/g, "");
+  const name = read(env, "EMAIL_FROM_NAME")?.replace(/["<>]/g, "");
   return name && !address.includes("<") ? `${name} <${address}>` : address;
 }
 
@@ -72,8 +85,10 @@ export async function send(mail: Mail, env: Env = environment()): Promise<Sent> 
       sent: false,
       reason: "EMAIL_FROM is not set: the maker sets it in the website's settings, on the plugin's page",
     };
-  if (env.RESEND_API_KEY) return resend(env.RESEND_API_KEY, from, to, mail);
-  if (env.POSTMARK_SERVER_TOKEN) return postmark(env.POSTMARK_SERVER_TOKEN, from, to, mail);
+  const resendKey = read(env, "RESEND_API_KEY");
+  if (resendKey) return resend(resendKey, from, to, mail);
+  const postmarkToken = read(env, "POSTMARK_SERVER_TOKEN");
+  if (postmarkToken) return postmark(postmarkToken, from, to, mail);
   return {
     sent: false,
     reason:
