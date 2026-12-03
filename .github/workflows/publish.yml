@@ -1,6 +1,10 @@
 # Publishes each plugin whose version is not on npm yet, with provenance,
 # through npm's trusted publishing: each package names this workflow as its
 # trusted publisher (scripts/first-publish.sh), so no token is kept.
+# npm trusts this workflow by its file name, whatever the branch, so the job
+# runs in the `npm` environment, which admits only main and waits for a
+# maintainer's approval, and each package's trusted publisher names that
+# environment: a branch that edits this file cannot publish.
 name: Publish
 on:
   push:
@@ -14,6 +18,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: npm
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
