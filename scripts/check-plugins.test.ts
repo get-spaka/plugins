@@ -68,3 +68,36 @@ test("the spaka field is read as Spaka reads it", () => {
     ],
   });
 });
+
+test("the e-mail plugin is ready to publish, its setup module built from src/ (Q663)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "plugin-"));
+  made.push(dir);
+  cpSync(join(import.meta.dirname, "..", "plugins", "email"), dir, {
+    recursive: true,
+    filter: (src) => !/node_modules|dist/.test(src),
+  });
+  expect(pluginProblems(dir, "email")).toEqual([]);
+  rmSync(join(dir, "src", "setup.ts"));
+  expect(pluginProblems(dir, "email")).toContain(
+    "its setup module dist/setup.js must be built from src/, such as dist/setup.js from src/setup.ts.",
+  );
+});
+
+test("settings, a secret kept from the server and a setup module, read as Spaka reads them (Q662-Q664)", () => {
+  expect(
+    readPluginField({
+      gives: "x",
+      secrets: [{ name: "A", purpose: "a", server: false }],
+      settings: [{ name: "B", label: "B", purpose: "b", default: "hello@{domain}" }],
+      setup: "dist/setup.js",
+    }),
+  ).toEqual({
+    gives: "x",
+    secrets: [{ name: "A", purpose: "a", server: false }],
+    settings: [{ name: "B", label: "B", purpose: "b", default: "hello@{domain}" }],
+    setup: "dist/setup.js",
+  });
+  expect(readPluginField({ gives: "x", setup: "../setup.js" })).toEqual({
+    problems: ["spaka.setup must be the path of a JavaScript module inside the package, such as dist/setup.js."],
+  });
+});
