@@ -2,9 +2,9 @@
 # through npm's trusted publishing: each package names this workflow as its
 # trusted publisher (scripts/first-publish.sh), so no token is kept.
 # npm trusts this workflow by its file name, whatever the branch, so the job
-# runs in the `npm` environment, which admits only main and waits for a
-# maintainer's approval, and each package's trusted publisher names that
-# environment: a branch that edits this file cannot publish.
+# runs in the `npm` environment, which admits only main, and each package's
+# trusted publisher names that environment: a branch that edits this file
+# cannot publish. A merge to main publishes without waiting for anybody.
 name: Publish
 on:
   push:
